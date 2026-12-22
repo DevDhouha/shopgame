@@ -7,6 +7,11 @@ const Admin   = require("../models/Admin");
 router.post("/login", async (req, res) => {
   const { username, password } = req.body;
 
+  // Reject non-string input (blocks NoSQL operator injection like {"$ne": null})
+  if (typeof username !== "string" || typeof password !== "string") {
+    return res.status(400).json({ message: "Username and password are required" });
+  }
+
   try {
     const admin = await Admin.findOne({ username });
     if (!admin) {
