@@ -75,18 +75,25 @@ cd shopgame
 
 ### 2. Environment Variables
 
-Create `.env` file in backend:
+Copy the template and fill in your own values (`.env` is gitignored and must never be committed):
 
-```env
-MONGO_URI=mongodb://mongo:27017/shopgame
-PORT=5000
-NODE_ENV=development
+```bash
+cp .env.example .env
 ```
 
-Create `.env` in frontend:
+| Variable | Description |
+| --- | --- |
+| `MONGO_URI` | MongoDB connection string |
+| `PORT` | Backend port (default `5000`) |
+| `JWT_SECRET` | Secret used to sign admin tokens. **Required** – Docker Compose won't start without it |
+| `ADMIN_USERNAME` | Admin login (default `admin`) |
+| `ADMIN_PASSWORD` | Admin password. **Required** to seed the admin, there is no default |
+| `REACT_APP_API_URL` | API URL used by the frontend |
 
-```env
-REACT_APP_API_URL=http://localhost:5000/api
+Generate a strong `JWT_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 ---
@@ -99,7 +106,25 @@ docker-compose up --build
 
 ---
 
-### 4. Access the app
+### 4. Create the admin account
+
+With the containers running:
+
+```bash
+docker-compose exec -e ADMIN_PASSWORD=your-strong-password backend node seedAdmin.js
+```
+
+Or, without Docker, from `backend/` with `ADMIN_PASSWORD` and `MONGO_URI` set in `.env`:
+
+```bash
+node seedAdmin.js
+```
+
+> The seed script replaces any existing admin accounts.
+
+---
+
+### 5. Access the app
 
 * Frontend: http://localhost:3000
 * Backend API: http://localhost:5000/api
