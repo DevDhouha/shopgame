@@ -126,8 +126,9 @@ node seedAdmin.js
 
 ### 5. Access the app
 
-* Frontend: http://localhost:3000
-* Backend API: http://localhost:5000/api
+* Frontend: http://localhost:3001
+* Admin panel: http://localhost:3001/admin/login
+* Backend API: http://localhost:5000/api/games 
 
 ---
 
