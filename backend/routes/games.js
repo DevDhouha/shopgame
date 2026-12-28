@@ -1,4 +1,5 @@
 const router  = require("express").Router();
+const mongoose = require("mongoose");
 const Game    = require("../models/Game");
 const { protect } = require("../middleware/auth");
 
@@ -14,6 +15,9 @@ router.get("/", async (req, res) => {
 
 // GET single game
 router.get("/:id", async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: "Game not found" });
+  }
   try {
     const game = await Game.findById(req.params.id);
     if (!game) return res.status(404).json({ message: "Game not found" });
@@ -39,7 +43,7 @@ router.put("/:id", protect, async (req, res) => {
     const game = await Game.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true }
+      { new: true, runValidators: true } // runValidators: apply min/enum rules on update too
     );
     if (!game) return res.status(404).json({ message: "Game not found" });
     res.json(game);
