@@ -98,8 +98,7 @@ describe("POST /api/games - price boundaries", () => {
     expect((await create("abc")).statusCode).toBe(400);
   });
 
-  // Known bug: negative price is accepted. Remove ".failing" after adding min: 0.
-  test.failing("negative price is rejected", async () => {
+  test("negative price is rejected", async () => {
     expect((await create(-10)).statusCode).toBe(400);
   });
 });

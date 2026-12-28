@@ -58,9 +58,7 @@ describe("POST /api/reviews - behaviour", () => {
     expect(updated.rating).toBe(3);
   });
 
-  // Known bug found by test design: kept as test.failing so the suite
-  // stays green while documenting the defect. Remove ".failing" after the fix.
-  test.failing("review for a non-existent game is rejected", async () => {
+  test("review for a non-existent game is rejected", async () => {
     const res = await post({
       ...review(3),
       game: "507f1f77bcf86cd799439011",

@@ -24,8 +24,7 @@ describe("POST /api/contact - partitions", () => {
     expect((await send({ ...valid, name: "   " })).statusCode).toBe(400);
   });
 
-  // Known bug: email format is not validated. Remove ".failing" after the fix.
-  test.failing("invalid email format is rejected", async () => {
+  test("invalid email format is rejected", async () => {
     expect((await send({ ...valid, email: "hello" })).statusCode).toBe(400);
   });
 });
