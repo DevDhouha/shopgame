@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const morgan = require("morgan");
+const mongoose = require("mongoose");
 const { createLoginLimiter } = require("./middleware/rateLimit");
 
 const app = express();
@@ -32,6 +34,10 @@ app.use(
   })
 );
 
+// One log line per request: method, path, status, time. No bodies are logged,
+// so passwords sent to /api/auth/login never reach the logs. Off under Jest.
+if (process.env.NODE_ENV !== "test") app.use(morgan("tiny"));
+
 // Small body limit: nobody needs to send 100 KB of JSON to this API
 app.use(express.json({ limit: "10kb" }));
 
@@ -49,9 +55,15 @@ app.use("/api/categories", require("./routes/categories"));
 app.use("/api/platforms",  require("./routes/platforms"));
 app.use("/api/stats",      require("./routes/stats"));
 
-// ─── Health check ────────────────────────────────
+// ─── Health check (readiness) ────────────────────
+// 200 only when MongoDB is connected, otherwise 503 "not ready".
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ShopGame API is running 🎮" });
+  const dbUp = mongoose.connection.readyState === 1; // 1 = connected
+  res.status(dbUp ? 200 : 503).json({
+    status: dbUp ? "ok" : "unavailable",
+    db: dbUp ? "up" : "down",
+    uptime: Math.round(process.uptime()),
+  });
 });
 
 // ─── Error handler ───────────────────────────────
