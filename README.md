@@ -132,6 +132,33 @@ node seedAdmin.js
 
 ---
 
+## 🧪 Testing
+
+### API tests (Jest + Supertest)
+
+Needs the Docker MongoDB running (`docker-compose up -d mongo`). Uses a separate `shopgame_test` database.
+
+```bash
+cd backend
+npm test
+```
+
+### End-to-end tests (Playwright)
+
+Needs the full stack running (`docker-compose up -d`) and the admin seeded. The admin password is read from the root `.env` (`ADMIN_PASSWORD`).
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium   # first time only
+npm test
+npm run report                    # open the HTML report
+```
+
+Tests create data named `E2E ...` and remove it afterwards. See [docs/test-plan.md](docs/test-plan.md) for the test strategy.
+
+---
+
 ## 🔗 API Features
 
 * 📦 Get games list
