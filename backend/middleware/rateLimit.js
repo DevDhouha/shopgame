@@ -2,7 +2,11 @@ const rateLimit = require("express-rate-limit");
 
 // Brute-force protection: limit attempts per IP in a time window.
 // Exported as a factory so tests can create a tiny limit (max: 3).
-const createLoginLimiter = ({ windowMs = 15 * 60 * 1000, max = 10 } = {}) =>
+// Default max comes from LOGIN_RATE_LIMIT_MAX (raise it in local dev / E2E runs,
+// keep 10 in production).
+const DEFAULT_MAX = Number(process.env.LOGIN_RATE_LIMIT_MAX) || 10;
+
+const createLoginLimiter = ({ windowMs = 15 * 60 * 1000, max = DEFAULT_MAX } = {}) =>
   rateLimit({
     windowMs,
     max,
